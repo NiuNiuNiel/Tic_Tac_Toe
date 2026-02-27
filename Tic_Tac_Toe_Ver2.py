@@ -65,12 +65,20 @@ class TicTacToe():
 
     def AI_move(self):
         root_nodes = []
+
         for move, move_coordinate in self.find_moves(self.map, self.AI_symbol):
             root_node = Root_Node(self.map, move, self.user_symbol, move_coordinate)
-            if self.check_win(move, self.AI_symbol):
+            if self.check_win(move, self.AI_symbol) == "AI":
                 self.AI_make_move(root_node)
                 return
             root_nodes.append(root_node)
+
+        for move, move_coordinate in self.find_moves(self.map, self.user_symbol):
+            if self.check_win(move, self.user_symbol) == "user":
+                for ai_node in root_nodes:
+                    if ai_node.action_coordinate == move_coordinate:
+                        self.AI_make_move(ai_node)
+                        return
 
         if len(root_nodes) == 0:
             print("Draw!")
@@ -96,7 +104,7 @@ class TicTacToe():
                 if result == "user":
                     child_node.root_node.min_max_value -= 1
                     continue
-                elif result in ("AI","draw"):
+                elif result == "AI":
                     child_node.root_node.min_max_value += 1
                     continue
 
